@@ -31,7 +31,7 @@
 ### 1. Клонирование шаблона
 
 ```bash
-git clone --depth=1 git@github.com:MoM-Repo/mom-boilerplate-v2.git YOUR_PROJECT_NAME
+git clone --depth=1 git@github.com:MoM-Repo/worker-service.git YOUR_PROJECT_NAME
 cd YOUR_PROJECT_NAME
 ```
 

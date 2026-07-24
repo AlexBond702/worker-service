@@ -5,10 +5,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/AlexBond702/worker-service/internal/pkg/http/httph"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/http/httph"
 )
 
 type middleware struct {

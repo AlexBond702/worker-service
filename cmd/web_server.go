@@ -3,9 +3,8 @@ package cmd
 import (
 	"strings"
 
+	"github.com/AlexBond702/worker-service/internal/app/builder"
 	"github.com/urfave/cli/v2"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/builder"
 )
 
 const (

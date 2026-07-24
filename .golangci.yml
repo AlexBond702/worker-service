@@ -105,7 +105,7 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(github.com/MoM-Repo/mom-boilerplate-v2)
+        - prefix(github.com/MoM-Repo/worker-service)
         - blank
         - dot
       custom-order: true

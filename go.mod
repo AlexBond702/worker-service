@@ -1,4 +1,4 @@
-module github.com/MoM-Repo/mom-boilerplate-v2
+module github.com/AlexBond702/worker-service
 
 go 1.25.0
 

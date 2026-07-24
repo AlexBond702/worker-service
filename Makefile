@@ -93,4 +93,4 @@ ci-full: ci docker-build ## CI + сборка Docker образа
 
 .PHONY: docker-build
 docker-build: ## Собрать Docker образ
-	docker build -t mom-boilerplate-v2:latest .
+	docker build -t worker-service:latest .

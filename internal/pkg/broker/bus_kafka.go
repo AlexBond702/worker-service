@@ -7,11 +7,10 @@ import (
 	"sync"
 	"time"
 
+	"github.com/AlexBond702/worker-service/internal/pkg/broker/codec"
 	"github.com/IBM/sarama"
 	"github.com/gofrs/uuid"
 	"github.com/rs/zerolog/log"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/broker/codec"
 )
 
 const (

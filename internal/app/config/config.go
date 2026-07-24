@@ -3,15 +3,14 @@ package config
 import (
 	"io"
 
+	"github.com/AlexBond702/worker-service/internal/app/config/section"
+	msentry "github.com/AlexBond702/worker-service/internal/app/monitor/sentry"
+	mtracelog "github.com/AlexBond702/worker-service/internal/app/monitor/tracelog"
+	"github.com/AlexBond702/worker-service/internal/pkg/constant"
 	"github.com/joho/godotenv"
 	"github.com/kelseyhightower/envconfig"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/config/section"
-	msentry "github.com/MoM-Repo/mom-boilerplate-v2/internal/app/monitor/sentry"
-	mtracelog "github.com/MoM-Repo/mom-boilerplate-v2/internal/app/monitor/tracelog"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/constant"
 )
 
 type (

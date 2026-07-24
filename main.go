@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/AlexBond702/worker-service/cmd"
+	msentry "github.com/AlexBond702/worker-service/internal/app/monitor/sentry"
+	"github.com/AlexBond702/worker-service/internal/pkg/constant"
 	"github.com/urfave/cli/v2"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/cmd"
-	msentry "github.com/MoM-Repo/mom-boilerplate-v2/internal/app/monitor/sentry"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/constant"
 )
 
 func main() {
@@ -18,6 +17,7 @@ func main() {
 		Usage:   "MoM Boilerplate V2 — шаблон Go сервиса",
 		Commands: []*cli.Command{
 			cmd.WebServer(),
+			cmd.SubscribeOrderCreated(),
 		},
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
@@ -30,6 +30,6 @@ func main() {
 	defer msentry.Flush()
 
 	if err := app.Run(os.Args); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+		_, _ = fmt.Fprintln(os.Stderr, err)
 	}
 }

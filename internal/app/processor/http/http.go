@@ -8,14 +8,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/AlexBond702/worker-service/internal/app/config/section"
+	"github.com/AlexBond702/worker-service/internal/app/processor"
+	"github.com/AlexBond702/worker-service/internal/app/util"
+	"github.com/AlexBond702/worker-service/internal/pkg/http/httph"
+	"github.com/AlexBond702/worker-service/internal/pkg/http/mzerolog"
 	"github.com/gorilla/mux"
 	"github.com/rs/zerolog/log"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/config/section"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/processor"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/util"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/http/httph"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/http/mzerolog"
 )
 
 // httpProc — HTTP сервер, реализующий интерфейс processor.Processor.
