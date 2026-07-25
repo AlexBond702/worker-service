@@ -1,4 +1,4 @@
-package ehandler
+package eprocessor
 
 import (
 	"context"

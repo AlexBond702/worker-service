@@ -14,7 +14,7 @@ import (
 	"github.com/AlexBond702/worker-service/internal/app/entity"
 	eorder "github.com/AlexBond702/worker-service/internal/app/handler/event/order"
 	"github.com/AlexBond702/worker-service/internal/app/processor"
-	ehandler "github.com/AlexBond702/worker-service/internal/app/processor/event"
+	eprocessor "github.com/AlexBond702/worker-service/internal/app/processor/event"
 	rprocessor "github.com/AlexBond702/worker-service/internal/app/processor/http"
 	mmonitor "github.com/AlexBond702/worker-service/internal/app/processor/monitor"
 	"github.com/AlexBond702/worker-service/internal/app/util"
@@ -144,7 +144,7 @@ func (b *Builder) BuildConsumerOrderCreated() {
 		b.busOrderCreated = bus
 
 		handler := eorder.NewHandler()
-		b.processors = append(b.processors, ehandler.NewOrderCreatedEventsCatcher(handler, b.busOrderCreated))
+		b.processors = append(b.processors, eprocessor.NewOrderCreatedEventsCatcher(handler, b.busOrderCreated))
 	}, b.kafkaClient)
 }
 

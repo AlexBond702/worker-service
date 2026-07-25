@@ -12,7 +12,7 @@ type (
 		ModelOrder    BrokerKafkaModelOrder `split_words:"true"`
 	}
 	BrokerKafkaModelOrder struct {
-		Created BrokerKafkaModelOrderCreated `split_word:"true"`
+		Created BrokerKafkaModelOrderCreated `split_words:"true"`
 	}
 	BrokerKafkaModelOrderCreated struct {
 		Topic         string `default:"order.created"`
