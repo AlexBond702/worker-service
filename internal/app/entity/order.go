@@ -23,6 +23,6 @@ type EventOrderCreatedItem struct {
 func (e EventOrderCreated) MarshalZerologObject(ev *zerolog.Event) {
 	ev.Str("order_guid", e.OrderGUID).
 		Str("currency", e.Currency).
-		Int("total_price", int(e.TotalPrice)).
+		Int64("total_price", e.TotalPrice).
 		Int("items_count", len(e.Items))
 }

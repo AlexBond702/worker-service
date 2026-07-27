@@ -16,10 +16,10 @@ func NewHandler() ehandler.OrderCreated {
 	return &handler{}
 }
 
-func (h *handler) CallBack(ctx context.Context,
+func (h *handler) CallBackOrderCreated(ctx context.Context,
 	ev *entity.EventOrderCreated, headers []broker.Header,
 ) error {
-	log.Info().Ctx(ctx).EmbedObject(ev).Msg("message received")
+	log.Info().Ctx(ctx).EmbedObject(ev).Msg("message received order.created")
 	if ev.OrderGUID == "" {
 		return broker.NotCriticalError(fmt.Errorf("order_guid is empty"))
 	}
