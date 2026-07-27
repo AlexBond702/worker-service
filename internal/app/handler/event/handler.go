@@ -9,7 +9,7 @@ import (
 
 type (
 	OrderCreated interface {
-		CallBackOrderCreated(ctx context.Context,
+		CallbackOrderCreated(ctx context.Context,
 			ev *entity.EventOrderCreated, headers []broker.Header) error
 	}
 )

@@ -27,7 +27,7 @@ func NewOrderCreatedEventsCatcher(
 }
 
 func (p *orderCreatedProc) StartAsync(ctx context.Context, wg *sync.WaitGroup) {
-	if err := p.bus.Subscribe(ctx, wg, p.h.CallBackOrderCreated); err != nil {
+	if err := p.bus.Subscribe(ctx, wg, p.h.CallbackOrderCreated); err != nil {
 		log.Fatal().Err(err).Msg("failed to start subscribe")
 	}
 	log.Info().Str("queue_name", p.bus.QueueName()).Msg("subscribe requested")

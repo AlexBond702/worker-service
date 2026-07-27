@@ -16,7 +16,7 @@ func NewHandler() ehandler.OrderCreated {
 	return &handler{}
 }
 
-func (h *handler) CallBackOrderCreated(ctx context.Context,
+func (h *handler) CallbackOrderCreated(ctx context.Context,
 	ev *entity.EventOrderCreated, headers []broker.Header,
 ) error {
 	log.Info().Ctx(ctx).EmbedObject(ev).Msg("message received order.created")
