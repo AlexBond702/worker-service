@@ -4,12 +4,11 @@ import (
 	"io"
 	"time"
 
+	"github.com/AlexBond702/worker-service/internal/app/config/section"
 	sentryGo "github.com/getsentry/sentry-go"
 	sentryzerolog "github.com/getsentry/sentry-go/zerolog"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/config/section"
 )
 
 const flushTimeout = 5 * time.Second

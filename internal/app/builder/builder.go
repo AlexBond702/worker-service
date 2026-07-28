@@ -10,18 +10,21 @@ import (
 	"sync"
 	"syscall"
 
+	"github.com/AlexBond702/worker-service/internal/app/config"
+	"github.com/AlexBond702/worker-service/internal/app/entity"
+	eorder "github.com/AlexBond702/worker-service/internal/app/handler/event/order"
+	"github.com/AlexBond702/worker-service/internal/app/processor"
+	eprocessor "github.com/AlexBond702/worker-service/internal/app/processor/event"
+	rprocessor "github.com/AlexBond702/worker-service/internal/app/processor/http"
+	mmonitor "github.com/AlexBond702/worker-service/internal/app/processor/monitor"
+	"github.com/AlexBond702/worker-service/internal/app/util"
+	"github.com/AlexBond702/worker-service/internal/pkg/broker"
+	codec "github.com/AlexBond702/worker-service/internal/pkg/broker/codec"
+	"github.com/AlexBond702/worker-service/internal/pkg/constant"
+	"github.com/AlexBond702/worker-service/internal/pkg/http/httph"
 	"github.com/rs/zerolog/log"
 	"github.com/urfave/cli/v2"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/gorilla/mux/otelmux"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/config"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/processor"
-	rprocessor "github.com/MoM-Repo/mom-boilerplate-v2/internal/app/processor/http"
-	mmonitor "github.com/MoM-Repo/mom-boilerplate-v2/internal/app/processor/monitor"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/app/util"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/broker"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/constant"
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/http/httph"
 )
 
 // Builder — структура для сборки зависимостей приложения.
@@ -40,6 +43,8 @@ type Builder struct {
 
 	// Kafka-клиент (общий producer + фабрика consumer groups)
 	kafkaClient *broker.KafkaClient
+
+	busOrderCreated broker.Bus[entity.EventOrderCreated]
 
 	// TODO: добавить зависимости по мере появления (repositories, services, handlers, monitors).
 }
@@ -121,6 +126,26 @@ func (b *Builder) BuildBrokerKafka() {
 			processor.WatchForShutdown(ctx, wg, util.CloserFunc(client.Close))
 		}))
 	})
+}
+
+func (b *Builder) BuildConsumerOrderCreated() {
+	b.exec(func(b *Builder) {
+		cfg := config.Root.Broker.Kafka
+
+		topic := cfg.ModelOrder.Created.Topic
+		group := broker.Coalesce(cfg.ModelOrder.Created.ConsumerGroup, cfg.ConsumerGroup)
+		codecJSON := codec.NewCodecJson[entity.EventOrderCreated]()
+
+		bus, err := broker.NewBus[entity.EventOrderCreated](b.kafkaClient, codecJSON, topic, group)
+		if err != nil {
+			b.err = fmt.Errorf("failed to create bus: %w", err)
+			return
+		}
+		b.busOrderCreated = bus
+
+		handler := eorder.NewHandler()
+		b.processors = append(b.processors, eprocessor.NewOrderCreatedEventsCatcher(handler, b.busOrderCreated))
+	}, b.kafkaClient)
 }
 
 ////////////////////////////////////////////////////////////////////////////////

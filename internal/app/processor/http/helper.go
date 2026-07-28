@@ -4,9 +4,8 @@ import (
 	"net/http"
 	"unsafe"
 
+	"github.com/AlexBond702/worker-service/internal/pkg/http/httph"
 	"github.com/gorilla/mux"
-
-	"github.com/MoM-Repo/mom-boilerplate-v2/internal/pkg/http/httph"
 )
 
 // reg — хелпер для регистрации route.
