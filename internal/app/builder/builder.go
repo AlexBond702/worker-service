@@ -198,7 +198,8 @@ func (b *Builder) BuildConnRedis() {
 	b.exec(func(b *Builder) {
 		redis, err := rcredis.NewClient(b.ctx, config.Root.Repository.Redis)
 		if err != nil {
-			b.err = fmt.Errorf("failed to create redis client: %w", err)
+			b.err = fmt.Errorf("init redis conn: %w", err)
+			return
 		}
 		b.connRedis = redis
 	})

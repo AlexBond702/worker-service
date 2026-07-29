@@ -12,11 +12,11 @@ import (
 )
 
 type Client struct {
-	client *redis.Client
+	*redis.Client
 }
 
 func NewClient(ctx context.Context, cfg section.RepositoryRedis) (*Client, error) {
-	log.Info().Str("address", cfg.Address).Int("DB", cfg.DB).Msg("connecting to redis")
+	log.Info().Int("DB", cfg.DB).Msg("Подключение к Redis")
 	client := redis.NewClient(&redis.Options{
 		Addr:     cfg.Address,
 		Password: cfg.Password,
@@ -24,7 +24,7 @@ func NewClient(ctx context.Context, cfg section.RepositoryRedis) (*Client, error
 	})
 	if err := redisotel.InstrumentTracing(client); err != nil {
 		_ = client.Close()
-		return nil, fmt.Errorf("close redis client: %w", err)
+		return nil, fmt.Errorf("instrument redis tracing: %w", err)
 	}
 	pingCtx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
@@ -33,9 +33,9 @@ func NewClient(ctx context.Context, cfg section.RepositoryRedis) (*Client, error
 		return nil, fmt.Errorf("ping redis: %w", err)
 	}
 	log.Info().Str("address", cfg.Address).
-		Int("db", cfg.DB).
-		Msg("initial redis client")
+		Int("DB", cfg.DB).
+		Msg("Redis connected")
 	return &Client{
-		client: client,
+		client,
 	}, nil
 }
