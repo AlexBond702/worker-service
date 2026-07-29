@@ -16,7 +16,7 @@ type Client struct {
 }
 
 func NewClient(ctx context.Context, cfg section.RepositoryRedis) (*Client, error) {
-	log.Info().Int("DB", cfg.DB).Msg("Подключение к Redis")
+	log.Info().Str("address", cfg.Address).Int("DB", cfg.DB).Msg("Подключение к Redis")
 	client := redis.NewClient(&redis.Options{
 		Addr:     cfg.Address,
 		Password: cfg.Password,
