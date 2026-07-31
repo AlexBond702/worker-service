@@ -17,6 +17,7 @@ import (
 	eprocessor "github.com/AlexBond702/worker-service/internal/app/processor/event"
 	rprocessor "github.com/AlexBond702/worker-service/internal/app/processor/http"
 	mmonitor "github.com/AlexBond702/worker-service/internal/app/processor/monitor"
+	rcredis "github.com/AlexBond702/worker-service/internal/app/repository/conn/redis"
 	"github.com/AlexBond702/worker-service/internal/app/util"
 	"github.com/AlexBond702/worker-service/internal/pkg/broker"
 	codec "github.com/AlexBond702/worker-service/internal/pkg/broker/codec"
@@ -45,6 +46,8 @@ type Builder struct {
 	kafkaClient *broker.KafkaClient
 
 	busOrderCreated broker.Bus[entity.EventOrderCreated]
+
+	connRedis *rcredis.Client
 
 	// TODO: добавить зависимости по мере появления (repositories, services, handlers, monitors).
 }
@@ -188,6 +191,17 @@ func (b *Builder) BuildProcHttp() {
 		cfg := config.Root.Processor.WebServer
 		proc := rprocessor.NewHTTP(b.middlewares, cfg)
 		b.processors = append(b.processors, proc)
+	})
+}
+
+func (b *Builder) BuildConnRedis() {
+	b.exec(func(b *Builder) {
+		redis, err := rcredis.NewClient(b.ctx, config.Root.Repository.Redis)
+		if err != nil {
+			b.err = fmt.Errorf("init redis conn: %w", err)
+			return
+		}
+		b.connRedis = redis
 	})
 }
 
