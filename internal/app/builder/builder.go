@@ -10,6 +10,7 @@ import (
 	"sync"
 	"syscall"
 
+	"github.com/AlexBond702/worker-service/internal/app/client/fixer"
 	"github.com/AlexBond702/worker-service/internal/app/config"
 	"github.com/AlexBond702/worker-service/internal/app/entity"
 	eorder "github.com/AlexBond702/worker-service/internal/app/handler/event/order"
@@ -17,7 +18,11 @@ import (
 	eprocessor "github.com/AlexBond702/worker-service/internal/app/processor/event"
 	rprocessor "github.com/AlexBond702/worker-service/internal/app/processor/http"
 	mmonitor "github.com/AlexBond702/worker-service/internal/app/processor/monitor"
+	"github.com/AlexBond702/worker-service/internal/app/repository"
 	rcredis "github.com/AlexBond702/worker-service/internal/app/repository/conn/redis"
+	rcurrency "github.com/AlexBond702/worker-service/internal/app/repository/currency"
+	"github.com/AlexBond702/worker-service/internal/app/service"
+	scurrency "github.com/AlexBond702/worker-service/internal/app/service/currency"
 	"github.com/AlexBond702/worker-service/internal/app/util"
 	"github.com/AlexBond702/worker-service/internal/pkg/broker"
 	codec "github.com/AlexBond702/worker-service/internal/pkg/broker/codec"
@@ -48,6 +53,12 @@ type Builder struct {
 	busOrderCreated broker.Bus[entity.EventOrderCreated]
 
 	connRedis *rcredis.Client
+
+	clientFixer *fixer.Client
+
+	repoCurrencyRate repository.CurrencyRate
+
+	currencyService service.Currency
 
 	// TODO: добавить зависимости по мере появления (repositories, services, handlers, monitors).
 }
@@ -194,15 +205,38 @@ func (b *Builder) BuildProcHttp() {
 	})
 }
 
+func (b *Builder) BuildClientFixer() {
+	b.exec(func(b *Builder) {
+		client := fixer.NewClient(config.Root.Client.Fixer)
+
+		b.clientFixer = client
+	})
+}
+
 func (b *Builder) BuildConnRedis() {
 	b.exec(func(b *Builder) {
-		redis, err := rcredis.NewClient(b.ctx, config.Root.Repository.Redis)
+		conn, err := rcredis.NewClient(b.ctx, config.Root.Repository.Redis)
 		if err != nil {
 			b.err = fmt.Errorf("init redis conn: %w", err)
 			return
 		}
-		b.connRedis = redis
+		b.connRedis = conn
 	})
+}
+
+func (b *Builder) BuildRepoCurrencyRate() {
+	b.exec(func(b *Builder) {
+		repo := rcurrency.NewRepoFromRedis(b.connRedis.Client, config.Root.Client.Fixer.CacheTTL)
+
+		b.repoCurrencyRate = repo
+	}, b.connRedis)
+}
+
+func (b *Builder) BuildServiceCurrency() {
+	b.exec(func(b *Builder) {
+		srv := scurrency.NewService(b.clientFixer, b.repoCurrencyRate)
+		b.currencyService = srv
+	}, b.clientFixer, b.repoCurrencyRate)
 }
 
 ////////////////////////////////////////////////////////////////////////////////

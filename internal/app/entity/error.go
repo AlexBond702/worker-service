@@ -1,6 +1,22 @@
 package entity
 
-import "net/http"
+import (
+	"errors"
+	"net/http"
+)
+
+// Ошибки клиента Fixer API. Сентинелы — проверяются через errors.Is.
+var (
+	ErrFixerInvalidApiKey     = errors.New("fixer: invalid api key")
+	ErrFixerRateLimitExceeded = errors.New("fixer: rate limit exceeded")
+	ErrFixerUnavailable       = errors.New("fixer: service unavailable")
+	ErrFixerInvalidResponse   = errors.New("fixer: invalid response")
+	ErrFixerCurrencyNotFound  = errors.New("fixer: currency not found")
+)
+
+// Ошибки слоя кэша. Репозиторий обязан возвращать ErrRateNotFound при промахе,
+// не протекая деталями хранилища (напр. redis.Nil) в вызывающий код.
+var ErrRateNotFound = errors.New("rate not found in cache")
 
 type ErrorKind string
 
