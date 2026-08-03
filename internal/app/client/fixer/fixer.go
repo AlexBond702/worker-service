@@ -54,7 +54,7 @@ func (c *Client) GetRates(ctx context.Context, base string) (map[string]float64,
 	URL := fmt.Sprintf("%s/latest?%s", c.baseURL, args.Encode())
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, URL, http.NoBody)
 	if err != nil {
-		return nil, fmt.Errorf("")
+		return nil, fmt.Errorf("fixer: build request: %w", err)
 	}
 
 	resp, err := c.httpClient.Do(req)

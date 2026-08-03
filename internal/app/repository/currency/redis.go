@@ -49,7 +49,9 @@ func (r *repoRedis) GetRate(ctx context.Context, from, to string) (float64, erro
 
 func (r *repoRedis) SetRate(ctx context.Context, from, to string, rate float64) error {
 	rateStr := strconv.FormatFloat(rate, 'f', -1, 64)
-	r.client.Set(ctx, rateStr, r.buildKey(from, to), r.cacheTTL)
+	if err := r.client.Set(ctx, r.buildKey(from, to), rateStr, r.cacheTTL).Err(); err != nil {
+		return fmt.Errorf("set rate to redis: %w", err)
+	}
 	return nil
 }
 
