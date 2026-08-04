@@ -23,6 +23,7 @@ import (
 	rcurrency "github.com/AlexBond702/worker-service/internal/app/repository/currency"
 	"github.com/AlexBond702/worker-service/internal/app/service"
 	scurrency "github.com/AlexBond702/worker-service/internal/app/service/currency"
+	sdelivery "github.com/AlexBond702/worker-service/internal/app/service/delivery"
 	"github.com/AlexBond702/worker-service/internal/app/util"
 	"github.com/AlexBond702/worker-service/internal/pkg/broker"
 	codec "github.com/AlexBond702/worker-service/internal/pkg/broker/codec"
@@ -50,7 +51,8 @@ type Builder struct {
 	// Kafka-клиент (общий producer + фабрика consumer groups)
 	kafkaClient *broker.KafkaClient
 
-	busOrderCreated broker.Bus[entity.EventOrderCreated]
+	busOrderCreated            broker.Bus[entity.EventOrderCreated]
+	busOrderDeliveryCalculated broker.Bus[entity.EventOrderDeliveryCalculated]
 
 	connRedis *rcredis.Client
 
@@ -59,6 +61,7 @@ type Builder struct {
 	repoCurrencyRate repository.CurrencyRate
 
 	currencyService service.Currency
+	deliveryService service.Delivery
 
 	// TODO: добавить зависимости по мере появления (repositories, services, handlers, monitors).
 }
@@ -157,8 +160,25 @@ func (b *Builder) BuildConsumerOrderCreated() {
 		}
 		b.busOrderCreated = bus
 
-		handler := eorder.NewHandler()
+		handler := eorder.NewHandler(b.deliveryService, b.busOrderDeliveryCalculated)
 		b.processors = append(b.processors, eprocessor.NewOrderCreatedEventsCatcher(handler, b.busOrderCreated))
+	}, b.kafkaClient, b.deliveryService, b.busOrderDeliveryCalculated)
+}
+
+func (b *Builder) BuildBusOrderDeliveryCalculated() {
+	b.exec(func(b *Builder) {
+		cfg := config.Root.Broker.Kafka
+		topik := cfg.ModelOrder.DeliveryCalculated.Topic
+		codecJSON := codec.NewCodecJson[entity.EventOrderDeliveryCalculated]()
+
+		bus, err := broker.NewBus[entity.EventOrderDeliveryCalculated](
+			b.kafkaClient, codecJSON, topik, cfg.ConsumerGroup,
+		)
+		if err != nil {
+			b.err = err
+			return
+		}
+		b.busOrderDeliveryCalculated = bus
 	}, b.kafkaClient)
 }
 
@@ -237,6 +257,13 @@ func (b *Builder) BuildServiceCurrency() {
 		srv := scurrency.NewService(b.clientFixer, b.repoCurrencyRate)
 		b.currencyService = srv
 	}, b.clientFixer, b.repoCurrencyRate)
+}
+
+func (b *Builder) BuildServiceDelivery() {
+	b.exec(func(b *Builder) {
+		srv := sdelivery.NewService(b.currencyService)
+		b.deliveryService = srv
+	}, b.currencyService)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
